@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131f2f">
+  <title>Кадровое бюро</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">Кадровое бюро</a>
+      <nav id="navigation" aria-label="Разделы" hidden>
+        <button data-tab="applications">Отклики</button>
+        <button data-tab="resumes">Резюме</button>
+        <button data-tab="vacancies">Вакансии</button>
+      </nav>
+      <button id="logout" class="logout" hidden>Выйти</button>
+    </aside>
+    <main>
+      <section id="login" class="login" hidden>
+        <h1>Вход в систему</h1>
+        <p>Рабочее пространство рекрутера</p>
+        <form id="login-form">
+          <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit" class="primary">Войти</button>
+        </form>
+      </section>
+      <section id="workspace" hidden>
+        <header class="page-head">
+          <div><h1 id="page-title"></h1><p id="page-description"></p></div>
+          <button id="add" class="primary"></button>
+        </header>
+        <form class="filters" id="filters">
+          <label id="search-group">Поиск<input type="search" id="search" maxlength="100"></label>
+          <label id="archive-group" class="checkbox"><input type="checkbox" id="archive">Показать архив</label>
+          <label id="status-group">Статус<select id="status"></select></label>
+          <button type="submit">Применить</button>
+        </form>
+        <div id="results" class="results" aria-live="polite"></div>
+      </section>
+      <p class="notice" id="notice" role="status" hidden></p>
+    </main>
+  </div>
+  <dialog id="editor">
+    <form id="editor-form">
+      <h2 id="editor-title"></h2>
+      <div id="editor-fields"></div>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <footer><button type="button" id="cancel">Отмена</button><button type="submit" class="primary" id="save">Сохранить</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

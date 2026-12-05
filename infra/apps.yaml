@@ -1,0 +1,209 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: gateway }
+  template:
+    metadata:
+      labels: { app: gateway }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: recruitment-mvp:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: ROLE, value: gateway }
+            - name: INTERNAL_TOKEN
+              valueFrom: { secretKeyRef: { name: recruitment-secrets, key: INTERNAL_TOKEN } }
+            - name: DEMO_PASSWORD
+              valueFrom: { secretKeyRef: { name: recruitment-secrets, key: DEMO_PASSWORD } }
+            - name: SESSION_SECRET
+              valueFrom: { secretKeyRef: { name: recruitment-secrets, key: SESSION_SECRET } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 4
+            timeoutSeconds: 4
+          livenessProbe:
+            tcpSocket: { port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 80Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+spec:
+  selector: { app: gateway }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resumes
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: resumes }
+  template:
+    metadata:
+      labels: { app: resumes }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: recruitment-mvp:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: ROLE, value: resumes }
+            - name: INTERNAL_TOKEN
+              valueFrom: { secretKeyRef: { name: recruitment-secrets, key: INTERNAL_TOKEN } }
+            - name: MONGO_URI
+              valueFrom: { secretKeyRef: { name: recruitment-secrets, key: MONGO_URI } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 4
+            timeoutSeconds: 4
+          livenessProbe:
+            tcpSocket: { port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 80Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: resumes
+spec:
+  selector: { app: resumes }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vacancies
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: vacancies }
+  template:
+    metadata:
+      labels: { app: vacancies }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: recruitment-mvp:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: ROLE, value: vacancies }
+            - name: INTERNAL_TOKEN
+              valueFrom: { secretKeyRef: { name: recruitment-secrets, key: INTERNAL_TOKEN } }
+            - name: MONGO_URI
+              valueFrom: { secretKeyRef: { name: recruitment-secrets, key: MONGO_URI } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 4
+            timeoutSeconds: 4
+          livenessProbe:
+            tcpSocket: { port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 80Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vacancies
+spec:
+  selector: { app: vacancies }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: applications
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: applications }
+  template:
+    metadata:
+      labels: { app: applications }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: recruitment-mvp:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: ROLE, value: applications }
+            - name: INTERNAL_TOKEN
+              valueFrom: { secretKeyRef: { name: recruitment-secrets, key: INTERNAL_TOKEN } }
+            - name: MONGO_URI
+              valueFrom: { secretKeyRef: { name: recruitment-secrets, key: MONGO_URI } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 4
+            timeoutSeconds: 4
+          livenessProbe:
+            tcpSocket: { port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 80Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: applications
+spec:
+  selector: { app: applications }
+  ports:
+    - { name: http, port: 8080, targetPort: http }

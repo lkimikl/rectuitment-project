@@ -1,0 +1,59 @@
+enum ApplicationStatus { NEW REVIEW INTERVIEW HIRED REJECTED }
+
+type Resume {
+  id: ID!
+  name: String!
+  email: String!
+  title: String!
+  skills: [String!]!
+  notes: String!
+  archived: Boolean!
+}
+
+type Vacancy {
+  id: ID!
+  title: String!
+  company: String!
+  location: String!
+  description: String!
+  archived: Boolean!
+}
+
+type Application {
+  id: ID!
+  resumeId: ID!
+  vacancyId: ID!
+  status: ApplicationStatus!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input ResumeInput {
+  name: String!
+  email: String!
+  title: String!
+  skills: [String!]!
+  notes: String!
+}
+
+input VacancyInput {
+  title: String!
+  company: String!
+  location: String!
+  description: String!
+}
+
+type Query {
+  resumes(query: String, includeArchived: Boolean = false): [Resume!]!
+  vacancies(query: String, includeArchived: Boolean = false): [Vacancy!]!
+  applications(status: ApplicationStatus): [Application!]!
+}
+
+type Mutation {
+  saveResume(input: ResumeInput!, id: ID): Resume!
+  saveVacancy(input: VacancyInput!, id: ID): Vacancy!
+  archiveResume(id: ID!): Resume!
+  archiveVacancy(id: ID!): Vacancy!
+  createApplication(resumeId: ID!, vacancyId: ID!): Application!
+  changeApplicationStatus(id: ID!, status: ApplicationStatus!): Application!
+}

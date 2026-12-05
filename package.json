@@ -1,0 +1,22 @@
+{
+  "name": "recruitment-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "start": "node src/main.ts",
+    "start:local": "node scripts/start-local.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --test scripts/domain.test.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "graphql": "16.13.1",
+    "mongodb": "7.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3"
+  }
+}

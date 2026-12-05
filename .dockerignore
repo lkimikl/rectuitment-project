@@ -1,0 +1,9 @@
+node_modules
+.git
+.env
+.idea
+docs
+infra
+.run
+scripts
+.local-data
