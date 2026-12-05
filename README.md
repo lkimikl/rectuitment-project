@@ -56,9 +56,11 @@ kubectl --context docker-desktop -n recruitment port-forward svc/gateway 8081:80
 
 Откройте [http://127.0.0.1:8081](http://127.0.0.1:8081). Для проверки в другом терминале задайте `$env:BASE_URL = 'http://127.0.0.1:8081'` и выполните `npm.cmd run smoke`. Первый запуск создаёт Kubernetes Secret с паролем из `DEMO_PASSWORD` или значением `recruit-demo`. Последующие развёртывания используют существующий Secret и PVC. Для каждой сборки используйте новый тег образа.
 
-## Jenkins и Git
+## GitHub Actions и Jenkins
 
-`Jenkinsfile` описывает checkout, установку зависимостей, проверку типов, модульные тесты, сборку Docker-образа, сквозной тест в отдельном Compose-проекте и опциональное развёртывание в Kubernetes. Для Jenkins нужен Windows-агент с `git`, `node`, `npm.cmd`, доступом к Docker и, для стадии развёртывания, к локальному Kubernetes. Используйте Pipeline script from SCM, путь `Jenkinsfile`. Агент должен видеть Git-репозиторий проекта. Для локального пути на доверенном учебном ПК может использоваться файловый Git-репозиторий, если это разрешено политикой установки Jenkins. Для запуска стадии развёртывания выберите `DEPLOY` и укажите `KUBE_CONTEXT`.
+Workflow `.github/workflows/jenkins.yml` запускается по push, pull request и вручную из Actions. На Ubuntu runner он поднимает временный кластер kind и локальный Jenkins. Jenkins выполняет этапы из `Jenkinsfile` и передаёт итог сборки в GitHub Actions. В логе остаются команды сборки образа, проверка Docker Compose, состояние объектов Kubernetes и сквозной тест API после развёртывания. Временный кластер действует на протяжении задания runner.
+
+Для отдельного Jenkins используйте Pipeline script from SCM и укажите `Jenkinsfile`. Агенту нужны Git, Node.js 24, PowerShell 7 и доступ к Docker Engine. Для Kubernetes включите параметр `DEPLOY` и укажите `KUBE_CONTEXT`. Для учебного запуска допускаются `docker-desktop` и контексты `kind-*`.
 
 ## Технические материалы
 

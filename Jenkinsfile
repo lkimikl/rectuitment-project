@@ -12,45 +12,55 @@ pipeline {
   stages {
     stage('Checkout') {
       steps {
-        checkout scm
         script {
-          env.APP_IMAGE = "recruitment-mvp:ci-${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(8)}"
+          def revision = checkout scm
+          env.APP_IMAGE = "recruitment-mvp:ci-${env.BUILD_NUMBER}-${revision.GIT_COMMIT.take(8)}"
         }
       }
     }
     stage('Type check and unit tests') {
       steps {
-        bat 'npm.cmd ci && npm.cmd run check && npm.cmd test'
+        pwsh '''
+          $npm = if ($IsWindows) { 'npm.cmd' } else { 'npm' }
+          foreach ($command in @(@('ci'), @('run', 'check'), @('test'))) {
+            & $npm @command
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+        '''
       }
     }
     stage('Docker build') {
       steps {
-        bat 'docker build -t "%APP_IMAGE%" .'
+        pwsh 'docker build -t $env:APP_IMAGE .'
       }
     }
-    stage('Integration test') {
+    stage('Integration test on Docker Compose') {
       environment {
         WEB_PORT = '18080'
         BASE_URL = 'http://127.0.0.1:18080'
         DEMO_PASSWORD = 'recruit-demo'
       }
       steps {
-        bat 'docker compose -p recruitment-ci -f infra/compose.yml up -d --no-build --wait --wait-timeout 180'
-        bat 'npm.cmd run smoke'
+        pwsh 'docker compose -p recruitment-ci -f infra/compose.yml up -d --no-build --wait --wait-timeout 180'
+        pwsh 'node scripts/smoke.mjs'
       }
       post {
         failure {
-          bat 'docker compose -p recruitment-ci -f infra/compose.yml logs --tail 60'
+          pwsh 'docker compose -p recruitment-ci -f infra/compose.yml logs --tail 60'
         }
         always {
-          bat 'docker compose -p recruitment-ci -f infra/compose.yml down'
+          pwsh 'docker compose -p recruitment-ci -f infra/compose.yml down'
         }
       }
     }
-    stage('Kubernetes deploy') {
-      when { expression { params.DEPLOY } }
+    stage('Kubernetes deploy and smoke test') {
+      when { expression { params.DEPLOY || env.CI_KUBE_CONTEXT } }
       steps {
-        powershell '.\\scripts\\deploy.ps1 -Image $env:APP_IMAGE -Context $env:KUBE_CONTEXT'
+        pwsh '''
+          $context = if ($env:CI_KUBE_CONTEXT) { $env:CI_KUBE_CONTEXT } else { $env:KUBE_CONTEXT }
+          ./scripts/deploy.ps1 -Image $env:APP_IMAGE -Context $context
+          ./scripts/verify-kubernetes.ps1 -Context $context
+        '''
       }
     }
   }

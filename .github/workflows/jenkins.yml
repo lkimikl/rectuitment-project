@@ -1,0 +1,44 @@
+name: Jenkins · Docker and Kubernetes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jenkins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.1'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Check Docker Engine and Compose
+        run: |
+          docker info --format 'Docker Engine {{.ServerVersion}}'
+          docker compose version
+          pwsh --version
+      - uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: recruitment-ci
+          wait: 180s
+      - name: Run Jenkinsfile
+        env:
+          CI_KUBE_CONTEXT: kind-recruitment-ci
+        run: bash scripts/run-jenkins-ci.sh
+      - name: Kubernetes state on failure
+        if: failure()
+        run: |
+          kubectl --context kind-recruitment-ci -n recruitment get pods,svc,pvc -o wide || true
+          kubectl --context kind-recruitment-ci -n recruitment get events --sort-by=.lastTimestamp || true
