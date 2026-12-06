@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$Image = 'recruitment-mvp:local',
   [string]$Context = 'docker-desktop'
 )
