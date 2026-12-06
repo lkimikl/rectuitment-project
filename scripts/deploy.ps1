@@ -51,4 +51,4 @@ Invoke-Kube -n recruitment rollout status statefulset/mongo --timeout=240s
 foreach ($service in @('gateway','resumes','vacancies','applications')) {
   Invoke-Kube -n recruitment rollout status "deployment/$service" --timeout=180s
 }
-Invoke-Kube -n recruitment get pods,svc,pvc
+Invoke-Kube -n recruitment get 'pods,svc,pvc'
