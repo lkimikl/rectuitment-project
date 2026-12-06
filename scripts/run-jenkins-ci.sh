@@ -2,8 +2,11 @@
 set -euo pipefail
 
 export JENKINS_HOME="$(mktemp -d "${RUNNER_TEMP:-/tmp}/recruitment-jenkins.XXXXXXXX")"
-export RECRUITMENT_SCM="$(git rev-parse --show-toplevel)"
-git update-ref refs/heads/main HEAD
+export RECRUITMENT_SCM="$JENKINS_HOME/source.git"
+revision=$(git rev-parse --verify HEAD)
+git init --bare --initial-branch=jenkins-ci "$RECRUITMENT_SCM"
+git push "$RECRUITMENT_SCM" "${revision}:refs/heads/jenkins-ci"
+echo "Jenkins source commit: $revision"
 
 controller=http://127.0.0.1:18090
 log="$JENKINS_HOME/controller.log"
@@ -26,7 +29,7 @@ import org.jenkinsci.plugins.workflow.job.WorkflowJob
 
 def source = System.getenv('RECRUITMENT_SCM')
 def scm = new GitSCM([new UserRemoteConfig(source, null, null, null)],
-                     [new BranchSpec('*/main')], null, null, [])
+                     [new BranchSpec('*/jenkins-ci')], null, null, [])
 def job = Jenkins.get().createProject(WorkflowJob, 'recruitment-ci')
 job.setDefinition(new CpsScmFlowDefinition(scm, 'Jenkinsfile'))
 job.save()
