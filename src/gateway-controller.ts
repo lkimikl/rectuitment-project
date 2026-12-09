@@ -54,6 +54,7 @@ export function gatewayController(
     archiveResume: ({ id }: { id: string }) => call('resumes', `/items/${identifier(id)}/archive`, 'POST'),
     archiveVacancy: ({ id }: { id: string }) => call('vacancies', `/items/${identifier(id)}/archive`, 'POST'),
     createApplication: (args: { resumeId: string; vacancyId: string }) => call('applications', '/items', 'POST', args),
+    refreshApplicationMatch: ({ id }: { id: string }) => call('applications', `/items/${identifier(id)}/match`, 'PUT'),
     changeApplicationStatus: ({ id, status }: { id: string; status: string }) =>
       call('applications', `/items/${identifier(id)}/status`, 'PUT', { status })
   };

@@ -18,3 +18,29 @@ export function experienceMatch(actual, minimum) {
   const minimumTenths = Math.round(Number(minimum) * 10);
   return actualTenths >= minimumTenths ? 100 : Math.floor(actualTenths * 100 / minimumTenths);
 }
+
+/** @param {string} skill */
+export function skillKey(skill) {
+  const key = skill.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
+  return key === 'golang' ? 'go' : key;
+}
+
+/**
+ * @param {unknown} actual
+ * @param {unknown} minimum
+ * @param {unknown} candidateSkills
+ * @param {unknown} requiredSkills
+ */
+export function candidateMatch(actual, minimum, candidateSkills, requiredSkills) {
+  const candidate = new Set((Array.isArray(candidateSkills) ? candidateSkills : [])
+    .filter(skill => typeof skill === 'string').map(skillKey));
+  const required = new Map((Array.isArray(requiredSkills) ? requiredSkills : [])
+    .filter(skill => typeof skill === 'string' && skill.trim())
+    .map(skill => [skillKey(skill), skill]));
+  const missingSkills = [...required].filter(([key]) => !candidate.has(key)).map(([, skill]) => skill);
+  const matchedSkills = required.size - missingSkills.length;
+  const experiencePercent = experienceMatch(actual, minimum);
+  const fitPercent = required.size && experiencePercent !== null
+    ? Math.floor(experiencePercent * matchedSkills / required.size) : null;
+  return { fitPercent, experiencePercent, matchedSkills, missingSkills, totalSkills: required.size };
+}

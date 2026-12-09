@@ -1,4 +1,4 @@
-import { experienceMatch, MAX_EXPERIENCE_YEARS } from './experience.js';
+import { candidateMatch, MAX_EXPERIENCE_YEARS } from './experience.js';
 
 const byId = id => document.getElementById(id);
 const yearsFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
@@ -19,11 +19,12 @@ const catalog = {
   },
   vacancies: {
     title: 'Вакансии', description: 'Открытые позиции и архив заявок работодателей.',
-    add: 'Добавить вакансию', type: 'Vacancy', selection: 'id title company location description archived minExperienceYears',
+    add: 'Добавить вакансию', type: 'Vacancy', selection: 'id title company location description archived minExperienceYears requiredSkills',
     search: 'Позиция, компания или город',
     fields: [
       ['title', 'Название позиции', 120, 'text', true], ['company', 'Компания', 100, 'text', true],
       ['location', 'Локация', 100, 'text', true], ['minExperienceYears', 'Минимальный опыт, лет', MAX_EXPERIENCE_YEARS, 'number', true],
+      ['requiredSkills', 'Обязательные навыки через запятую', 819, 'text', true],
       ['description', 'Описание', 2000, 'textarea', false]
     ]
   }
@@ -119,13 +120,13 @@ function card(title, subtitle, detail, badge, buttons, indicator) {
 
 function updateMatchIndicator(node, score, detail) {
   const header = element('div', '', 'match-heading');
-  header.append(element('span', 'Совпадение по опыту'), element('strong', score == null ? 'Нет оценки' : `${score}%`));
+  header.append(element('span', 'Совпадение по навыкам и опыту'), element('strong', score == null ? 'Нет оценки' : `${score}%`));
   node.replaceChildren(header);
   if (score != null) {
     const meter = element('meter');
     meter.max = 100;
     meter.value = score;
-    meter.setAttribute('aria-label', 'Совпадение по опыту');
+    meter.setAttribute('aria-label', 'Совпадение по навыкам и опыту');
     node.append(meter);
   }
   node.append(element('p', detail, 'match-detail'));
@@ -148,7 +149,8 @@ async function refresh() {
       cards = data[current].map(row => card(
         row.name ?? row.title,
         row.name ? `${row.title} · ${row.email}` : `${row.company} · ${row.location}`,
-        row.name ? [row.skills.join(', '), row.notes].filter(Boolean).join('\n') : row.description,
+        row.name ? [row.skills.join(', '), row.notes].filter(Boolean).join('\n')
+          : [row.requiredSkills?.length ? `Обязательные навыки: ${row.requiredSkills.join(', ')}` : 'Обязательные навыки не указаны', row.description].filter(Boolean).join('\n'),
         row.archived ? 'В архиве' : '',
         row.archived ? [] : [
           button('Изменить', () => openCatalog(config, row)),
@@ -158,20 +160,22 @@ async function refresh() {
       ));
     } else {
       const data = await query(
-        'query Pipeline($status:ApplicationStatus){ applications(status:$status){id resumeId vacancyId status createdAt experienceMatchPercent} resumes(includeArchived:true){id name} vacancies(includeArchived:true){id title company} }',
+        'query Pipeline($status:ApplicationStatus){ applications(status:$status){id resumeId vacancyId status createdAt fitPercent} resumes(includeArchived:true){id name} vacancies(includeArchived:true){id title company} }',
         { status: byId('status').value || null }
       );
       const resumes = new Map(data.resumes.map(row => [row.id, row.name]));
       const vacancies = new Map(data.vacancies.map(row => [row.id, `${row.title} · ${row.company}`]));
       cards = data.applications.map(row => {
         const indicator = element('div', '', 'match');
-        updateMatchIndicator(indicator, row.experienceMatchPercent, row.experienceMatchPercent == null
-          ? 'Нет сохранённой оценки для этого отклика.' : 'Оценка на момент регистрации отклика.');
+        updateMatchIndicator(indicator, row.fitPercent, row.fitPercent == null
+          ? 'Заполните обязательные навыки и опыт, затем пересчитайте оценку.' : 'По данным карточек на момент расчёта.');
+        const actions = [button('Пересчитать оценку', () => openRecalculation(row))];
+        if (transitions[row.status].length) actions.unshift(button('Сменить статус', () => openStatus(row)));
         return card(
           resumes.get(row.resumeId) ?? row.resumeId, vacancies.get(row.vacancyId) ?? row.vacancyId,
           `Создан ${new Intl.DateTimeFormat('ru', { dateStyle: 'medium' }).format(new Date(row.createdAt))}`,
           statusNames[row.status],
-          transitions[row.status].length ? [button('Сменить статус', () => openStatus(row))] : [],
+          actions,
           indicator
         );
       });
@@ -217,7 +221,8 @@ function openCatalog(config, row) {
   });
   modal(row ? 'Изменить карточку' : config.add, fields, async form => {
     const input = Object.fromEntries(form);
-    if (config.type === 'Resume') input.skills = input.skills.split(',').map(skill => skill.trim()).filter(Boolean);
+    const skillField = config.type === 'Resume' ? 'skills' : 'requiredSkills';
+    input[skillField] = input[skillField].split(',').map(skill => skill.trim()).filter(Boolean);
     const yearsField = config.type === 'Resume' ? 'experienceYears' : 'minExperienceYears';
     input[yearsField] = input[yearsField] === '' ? null : Number(input[yearsField]);
     await query(`mutation Save($input:${config.type}Input!,$id:ID){save${config.type}(input:$input,id:$id){id}}`,
@@ -236,7 +241,7 @@ async function openApplication() {
   add.disabled = true;
   notice();
   try {
-    const data = await query('{resumes{id name title experienceYears} vacancies{id title company minExperienceYears}}');
+    const data = await query('{resumes{id name title skills experienceYears} vacancies{id title company requiredSkills minExperienceYears}}');
     if (tab !== 'applications' || byId('workspace').hidden) return;
     if (!data.resumes.length || !data.vacancies.length) {
       notice('Для отклика добавьте хотя бы одно действующее резюме и одну открытую вакансию.');
@@ -255,9 +260,21 @@ async function openApplication() {
       const selectedVacancy = data.vacancies.find(row => row.id === vacancy.value);
       const actual = selectedResume?.experienceYears;
       const minimum = selectedVacancy?.minExperienceYears;
-      updateMatchIndicator(indicator, experienceMatch(actual, minimum), selectedResume && selectedVacancy
-        ? `Опыт кандидата: ${displayYears(actual)} · Минимум: ${displayYears(minimum)}`
-        : 'Выберите резюме и вакансию.');
+      if (!selectedResume || !selectedVacancy) {
+        updateMatchIndicator(indicator, null, 'Выберите резюме и вакансию.');
+        return;
+      }
+      const match = candidateMatch(actual, minimum, selectedResume.skills, selectedVacancy.requiredSkills);
+      if (!match.totalSkills) {
+        updateMatchIndicator(indicator, null, 'Укажите обязательные навыки в карточке вакансии.');
+        return;
+      }
+      const skills = `Навыки: ${match.matchedSkills} из ${match.totalSkills}.`;
+      const experience = match.experiencePercent == null
+        ? 'Укажите опыт кандидата и минимальный опыт.'
+        : `Опыт: ${displayYears(actual)} · минимум: ${displayYears(minimum)}.`;
+      const missing = match.missingSkills.length ? ` Не хватает: ${match.missingSkills.join(', ')}.` : '';
+      updateMatchIndicator(indicator, match.fitPercent, `${skills}${missing} ${experience}`);
     };
     resume.addEventListener('change', updatePreview);
     vacancy.addEventListener('change', updatePreview);
@@ -269,6 +286,12 @@ async function openApplication() {
   } finally {
     add.disabled = false;
   }
+}
+
+function openRecalculation(row) {
+  modal('Пересчитать оценку?', [
+    element('p', 'Система заново сравнит навыки и опыт по текущим данным резюме и вакансии. Статус отклика сохранится.')
+  ], () => query('mutation Refresh($id:ID!){refreshApplicationMatch(id:$id){id fitPercent}}', { id: row.id }), 'Пересчитать');
 }
 
 function openStatus(row) {

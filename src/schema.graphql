@@ -16,6 +16,7 @@ type Vacancy {
   title: String!
   company: String!
   minExperienceYears: Float
+  requiredSkills: [String!]
   location: String!
   description: String!
   archived: Boolean!
@@ -27,6 +28,7 @@ type Application {
   vacancyId: ID!
   status: ApplicationStatus!
   experienceMatchPercent: Int
+  fitPercent: Int
   createdAt: String!
   updatedAt: String!
 }
@@ -44,6 +46,7 @@ input VacancyInput {
   title: String!
   company: String!
   minExperienceYears: Float
+  requiredSkills: [String!]
   location: String!
   description: String!
 }
@@ -60,5 +63,6 @@ type Mutation {
   archiveResume(id: ID!): Resume!
   archiveVacancy(id: ID!): Vacancy!
   createApplication(resumeId: ID!, vacancyId: ID!): Application!
+  refreshApplicationMatch(id: ID!): Application!
   changeApplicationStatus(id: ID!, status: ApplicationStatus!): Application!
 }

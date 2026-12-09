@@ -1,4 +1,4 @@
-import { isExperienceYears, MAX_EXPERIENCE_YEARS } from '../public/experience.js';
+import { isExperienceYears, MAX_EXPERIENCE_YEARS, skillKey } from '../public/experience.js';
 
 export class Problem extends Error {
   status: number;
@@ -31,6 +31,18 @@ function years(value: unknown, label: string) {
   return value;
 }
 
+function requiredSkills(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 20) {
+    throw new Problem(400, 'Укажите от 1 до 20 обязательных навыков');
+  }
+  const unique = new Map<string, string>();
+  for (const skill of value) {
+    const name = field(skill, 'Навык', 40);
+    if (!unique.has(skillKey(name))) unique.set(skillKey(name), name);
+  }
+  return [...unique.values()];
+}
+
 export function resumeInput(value: unknown) {
   const data = asObject(value);
   const email = field(data.email, 'Электронная почта', 160).toLowerCase();
@@ -53,6 +65,7 @@ export function vacancyInput(value: unknown) {
     company: field(data.company, 'Компания', 100),
     location: field(data.location, 'Локация', 100),
     description: field(data.description, 'Описание', 2000, false),
+    ...(Object.hasOwn(data, 'requiredSkills') ? { requiredSkills: requiredSkills(data.requiredSkills) } : {}),
     ...(Object.hasOwn(data, 'minExperienceYears') ? { minExperienceYears: years(data.minExperienceYears, 'Минимальный опыт') } : {})
   };
 }

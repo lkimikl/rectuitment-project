@@ -67,6 +67,15 @@ export async function openStore(service: string, uri: string) {
         );
         if (!updated) throw new Problem(409, 'Статус изменился. Обновите список');
         return toView(updated);
+      },
+      async saveMatch(id: string, match: { fitPercent: number | null; experienceMatchPercent: number | null }) {
+        const updated = await items.findOneAndUpdate(
+          { _id: new ObjectId(identifier(id)) },
+          { $set: { ...match, updatedAt: new Date().toISOString() } },
+          { returnDocument: 'after' }
+        );
+        if (!updated) throw new Problem(404, 'Отклик не найден');
+        return toView(updated);
       }
     };
   } catch (error) {
