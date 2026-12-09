@@ -10,6 +10,7 @@ const schema = buildSchema(readFileSync(new URL('./schema.graphql', import.meta.
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+  ['/experience.js', ['experience.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']]
 ].map(([path, [name, type]]) => [
   path, { type, content: readFileSync(new URL(`../public/${name}`, import.meta.url)) }

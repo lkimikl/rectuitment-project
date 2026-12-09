@@ -120,40 +120,212 @@
 <mxCell id="note" value="Процесс откликов получает сведения об активности карточек через процессы 2.0 и 3.0." style="text;align=left;verticalAlign=middle;fontSize=15;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="48" y="716" width="1140" height="45" as="geometry"/></mxCell>
 </root></mxGraphModel></diagram>
 <diagram id="recruit-7" name="ER · Данные">
-<mxGraphModel dx="1240" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" page="1" pageWidth="1240" pageHeight="820" pageScale="1" background="#ffffff">
-<root><mxCell id="0"/><mxCell id="1" parent="0"/>
-<mxCell id="h" value="ER. Коллекции и связи" style="text;align=left;verticalAlign=middle;fontSize=30;fontStyle=1;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="45" y="28" width="1150" height="47" as="geometry"/></mxCell>
-<mxCell id="s" value="Связи логические. Идентификаторы хранятся как ObjectId, ссылки в откликах — как строки." style="text;align=left;verticalAlign=middle;fontSize=15;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="45" y="78" width="1150" height="37" as="geometry"/></mxCell>
-<mxCell id="r" value="RESUMES&#10;&#10;_id · PK&#10;name, email, title&#10;skills[] · массив строк&#10;notes&#10;archived, updatedAt" style="rounded=0;align=left;spacingLeft=17;fillColor=#EAF2FE;strokeColor=#7094B9;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="57" y="262" width="269" height="222" as="geometry"/></mxCell>
-<mxCell id="a" value="APPLICATIONS&#10;&#10;_id · PK&#10;resumeId · ссылка → RESUMES&#10;vacancyId · ссылка → VACANCIES&#10;status, createdAt, updatedAt&#10;UNIQUE(resumeId, vacancyId)" style="rounded=0;align=left;spacingLeft=17;fillColor=#E8F7F1;strokeColor=#68A894;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="460" y="243" width="302" height="263" as="geometry"/></mxCell>
-<mxCell id="v" value="VACANCIES&#10;&#10;_id · PK&#10;title, company, location&#10;description&#10;archived, updatedAt" style="rounded=0;align=left;spacingLeft=17;fillColor=#EAF2FE;strokeColor=#7094B9;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="910" y="262" width="263" height="222" as="geometry"/></mxCell>
-<mxCell id="edge0" value="1       :       0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=ERmandOne;endArrow=ERzeroToMany;" edge="1" source="r" target="a" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="edge1" value="1       :       0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;startArrow=ERmandOne;endArrow=ERzeroToMany;" edge="1" source="v" target="a" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="note" value="Резюме и вакансии связаны M:N через отклики. Каждый отклик связывает ровно одну карточку каждого типа." style="text;align=left;verticalAlign=middle;fontSize=15;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="48" y="565" width="1140" height="45" as="geometry"/></mxCell>
-</root></mxGraphModel></diagram>
-<diagram id="recruit-8" name="UML · Развёртывание">
-<mxGraphModel dx="1240" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" page="1" pageWidth="1240" pageHeight="820" pageScale="1" background="#ffffff">
-<root><mxCell id="0"/><mxCell id="1" parent="0"/>
-<mxCell id="h" value="Развёртывание учебного стенда" style="text;align=left;verticalAlign=middle;fontSize=30;fontStyle=1;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="45" y="28" width="1150" height="47" as="geometry"/></mxCell>
-<mxCell id="s" value="Jenkins собирает Docker-образ. Kubernetes запускает шлюз и три сервиса в отдельных Deployment." style="text;align=left;verticalAlign=middle;fontSize=15;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="45" y="78" width="1150" height="37" as="geometry"/></mxCell>
-<mxCell id="client" value="«device» · Windows&#10;Браузер · IntelliJ IDEA" style="rounded=1;arcSize=12;fillColor=#F4F7FA;strokeColor=#9BADBE;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="63" y="205" width="252" height="92" as="geometry"/></mxCell>
-<mxCell id="ci" value="Jenkins · Windows-агент&#10;Git → npm → Docker → kubectl" style="rounded=1;arcSize=12;fillColor=#F4F7FA;strokeColor=#9BADBE;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="63" y="478" width="252" height="101" as="geometry"/></mxCell>
-<mxCell id="cluster" value="Kubernetes · namespace recruitment" style="rounded=0;verticalAlign=top;align=left;spacingTop=14;spacingLeft=18;fillColor=#F4F7FA;strokeColor=#9BADBE;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="460" y="137" width="694" height="599" as="geometry"/></mxCell>
-<mxCell id="gw" value="Deployment gateway&#10;ClusterIP :8080" style="rounded=1;arcSize=12;fillColor=#EAF2FE;strokeColor=#7094B9;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="509" y="205" width="217" height="82" as="geometry"/></mxCell>
-<mxCell id="r" value="Deployment resumes&#10;ClusterIP :8080" style="rounded=1;arcSize=12;fillColor=#E8F7F1;strokeColor=#68A894;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="887" y="205" width="211" height="82" as="geometry"/></mxCell>
-<mxCell id="v" value="Deployment vacancies&#10;ClusterIP :8080" style="rounded=1;arcSize=12;fillColor=#E8F7F1;strokeColor=#68A894;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="887" y="325" width="211" height="82" as="geometry"/></mxCell>
-<mxCell id="a" value="Deployment applications&#10;ClusterIP :8080" style="rounded=1;arcSize=12;fillColor=#E8F7F1;strokeColor=#68A894;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="510" y="456" width="225" height="82" as="geometry"/></mxCell>
-<mxCell id="m" value="StatefulSet mongo&#10;mongo:27017" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FFF3E8;strokeColor=#BD9066;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="877" y="519" width="225" height="77" as="geometry"/></mxCell>
-<mxCell id="pv" value="PVC · 1 GiB&#10;/data/db" style="rounded=1;arcSize=12;fillColor=#FFF3E8;strokeColor=#BD9066;fontSize=15;strokeWidth=1.5;spacing=6;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#17344C;" vertex="1" parent="1"><mxGeometry x="889" y="634" width="202" height="67" as="geometry"/></mxCell>
-<mxCell id="edge0" value="port-forward / HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="client" target="gw" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="edge1" value="kubectl apply" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.653;" edge="1" source="ci" target="cluster" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="edge2" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="gw" target="r" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="edge3" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.7;entryX=0;entryY=0.53;" edge="1" source="gw" target="v" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="edge4" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="gw" target="a" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="edge5" value="Mongo Wire" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=1;entryY=0.36;" edge="1" source="r" target="m" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1124" y="246"/><mxPoint x="1124" y="546"/></Array></mxGeometry></mxCell>
-<mxCell id="edge6" value="Mongo Wire" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="v" target="m" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="edge7" value="Mongo Wire" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.6;entryX=0;entryY=0.5;" edge="1" source="a" target="m" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-<mxCell id="edge8" value="Том" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#426680;strokeWidth=1.5;fontSize=13;fontColor=#17344C;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="m" target="pv" parent="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxGraphModel dx="1240" dy="930" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1240" pageHeight="1010" background="#15191e">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="heading" value="ER-схема «Кадрового бюро»" parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#f0f3f6;fillColor=none;strokeColor=none;">
+          <mxGeometry x="70" y="18" width="1100" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="description" value="Коллекции MongoDB и связи между резюме, вакансиями и откликами" parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#f0f3f6;fillColor=none;strokeColor=none;">
+          <mxGeometry x="70" y="60" width="1100" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy" value="" parent="1" vertex="1" style="group;container=1;collapsible=0;">
+          <mxGeometry x="128" y="117" width="356" height="332" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-title" value="VACANCIES" parent="vacancy" vertex="1" style="shape=rectangle;html=0;align=center;verticalAlign=middle;fontFamily=Courier New;fontSize=20;fontStyle=1;fontColor=#f0f3f6;fillColor=#273542;strokeColor=#a9b5c3;strokeWidth=1;">
+          <mxGeometry x="0" y="0" width="356" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-key-0" value="PK" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="44" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-field-0" value="_id   ObjectId" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="44" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-key-1" value="" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="80" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-field-1" value="title   string" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="80" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-key-2" value="" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="116" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-field-2" value="company   string" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="116" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-key-3" value="" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="152" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-field-3" value="location   string" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="152" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-key-4" value="" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="188" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-field-4" value="description   string" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="188" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-key-5" value="" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="224" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-field-5" value="minExperienceYears   number?" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="224" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-key-6" value="" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="260" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-field-6" value="archived   boolean" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="260" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-key-7" value="" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="296" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-field-7" value="updatedAt   string (ISO 8601)" parent="vacancy" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="296" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume" value="" parent="1" vertex="1" style="group;container=1;collapsible=0;">
+          <mxGeometry x="756" y="117" width="356" height="368" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-title" value="RESUMES" parent="resume" vertex="1" style="shape=rectangle;html=0;align=center;verticalAlign=middle;fontFamily=Courier New;fontSize=20;fontStyle=1;fontColor=#f0f3f6;fillColor=#273542;strokeColor=#a9b5c3;strokeWidth=1;">
+          <mxGeometry x="0" y="0" width="356" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-key-0" value="PK" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="44" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-field-0" value="_id   ObjectId" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="44" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-key-1" value="" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="80" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-field-1" value="name   string" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="80" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-key-2" value="" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="116" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-field-2" value="email   string" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="116" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-key-3" value="" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="152" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-field-3" value="title   string" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="152" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-key-4" value="" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="188" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-field-4" value="skills   string[]" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="188" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-key-5" value="" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="224" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-field-5" value="notes   string" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="224" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-key-6" value="" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="260" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-field-6" value="experienceYears   number?" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="260" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-key-7" value="" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="296" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-field-7" value="archived   boolean" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="296" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-key-8" value="" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="332" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="resume-field-8" value="updatedAt   string (ISO 8601)" parent="resume" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="332" width="294" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app" value="" parent="1" vertex="1" style="group;container=1;collapsible=0;">
+          <mxGeometry x="396" y="500" width="448" height="296" as="geometry" />
+        </mxCell>
+        <mxCell id="app-title" value="APPLICATIONS" parent="app" vertex="1" style="shape=rectangle;html=0;align=center;verticalAlign=middle;fontFamily=Courier New;fontSize=20;fontStyle=1;fontColor=#f0f3f6;fillColor=#273542;strokeColor=#a9b5c3;strokeWidth=1;">
+          <mxGeometry x="0" y="0" width="448" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="app-key-0" value="PK" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="44" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-field-0" value="_id   ObjectId" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="44" width="386" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-key-1" value="FK*" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="80" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-field-1" value="vacancyId   string" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="80" width="386" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-key-2" value="FK*" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="116" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-field-2" value="resumeId   string" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="116" width="386" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-key-3" value="" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="152" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-field-3" value="status   ApplicationStatus" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="152" width="386" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-key-4" value="" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="188" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-field-4" value="experienceMatchPercent   integer?" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="188" width="386" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-key-5" value="" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="224" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-field-5" value="createdAt   string (ISO 8601)" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#222b34;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="224" width="386" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-key-6" value="" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=center;fontFamily=Arial;fontSize=16;fontStyle=1;">
+          <mxGeometry x="0" y="260" width="62" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="app-field-6" value="updatedAt   string (ISO 8601)" parent="app" vertex="1" style="shape=rectangle;html=0;verticalAlign=middle;fontColor=#f0f3f6;fillColor=#1c232b;strokeColor=#a9b5c3;strokeWidth=1;align=left;spacingLeft=12;fontFamily=Courier New;fontSize=17;whiteSpace=wrap;">
+          <mxGeometry x="62" y="260" width="386" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vacancy-to-app" parent="1" edge="1" source="vacancy-key-0" target="app-key-1" style="edgeStyle=segmentEdgeStyle;orthogonal=1;rounded=0;html=0;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#f0f3f6;strokeWidth=2;startSize=14;endSize=14;exitX=0;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="62" y="179" />
+              <mxPoint x="62" y="598" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="resume-to-app" parent="1" edge="1" source="resume-field-0" target="app-field-2" style="edgeStyle=segmentEdgeStyle;orthogonal=1;rounded=0;html=0;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#f0f3f6;strokeWidth=2;startSize=14;endSize=14;exitX=1;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1178" y="179" />
+              <mxPoint x="1178" y="634" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="left-cardinality" value="1:N" parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#f0f3f6;fillColor=none;strokeColor=none;">
+          <mxGeometry x="78" y="397" width="50" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="right-cardinality" value="1:N" parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#f0f3f6;fillColor=none;strokeColor=none;">
+          <mxGeometry x="1128" y="397" width="48" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="unique" value="Составной уникальный индекс: UNIQUE(resumeId, vacancyId)" parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#f0f3f6;fillColor=none;strokeColor=none;">
+          <mxGeometry x="396" y="803" width="535" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-legend" value="* FK — логическая ссылка. Знак ? отмечает поле, которое может отсутствовать или быть null." parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#f0f3f6;fillColor=none;strokeColor=none;">
+          <mxGeometry x="70" y="868" width="1115" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="status-legend" value="ApplicationStatus: NEW, REVIEW, INTERVIEW, HIRED, REJECTED." parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#f0f3f6;fillColor=none;strokeColor=none;">
+          <mxGeometry x="70" y="906" width="1115" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
 
-</root></mxGraphModel></diagram>
+<diagram id="recruit-8" name="UML · Развёртывание"><mxGraphModel dx="1240" dy="820" page="1" pageWidth="1240" pageHeight="820" pageScale="1" background="#ffffff"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="title" value="Два контура развёртывания «Кадрового бюро»" style="fontSize=32;fontFamily=Arial;fontColor=#17344c;fontStyle=1;html=0;whiteSpace=wrap;align=left;text;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1"><mxGeometry x="34" y="16" width="1172" height="50" as="geometry" /></mxCell><mxCell id="left" value="Локальная демонстрация" style="fontSize=25;fontFamily=Arial;fontColor=#17344c;fontStyle=1;html=0;whiteSpace=wrap;align=center;text;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1"><mxGeometry x="34" y="82" width="560" height="40" as="geometry" /></mxCell><mxCell id="right" value="Автоматическая проверка" style="fontSize=25;fontFamily=Arial;fontColor=#17344c;fontStyle=1;html=0;whiteSpace=wrap;align=center;text;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1"><mxGeometry x="646" y="82" width="560" height="40" as="geometry" /></mxCell><mxCell id="l0" value="Рабочая станция Windows&#10;Браузер, PowerShell и Docker Desktop" style="fontSize=22;fontFamily=Arial;fontColor=#17344c;fontStyle=0;html=0;whiteSpace=wrap;align=center;rounded=1;whiteSpace=wrap;fillColor=#eaf2fe;strokeColor=#7190a4;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="34" y="138" width="560" height="105" as="geometry" /></mxCell><mxCell id="l1" value="Kubernetes: контекст docker-desktop&#10;Локальный образ и deploy.ps1" style="fontSize=22;fontFamily=Arial;fontColor=#17344c;fontStyle=0;html=0;whiteSpace=wrap;align=center;rounded=1;whiteSpace=wrap;fillColor=#eaf2fe;strokeColor=#7190a4;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="34" y="291" width="560" height="105" as="geometry" /></mxCell><mxCell id="l2" value="Пространство recruitment&#10;Gateway, Resumes, Vacancies, Applications" style="fontSize=22;fontFamily=Arial;fontColor=#17344c;fontStyle=0;html=0;whiteSpace=wrap;align=center;rounded=1;whiteSpace=wrap;fillColor=#eaf2fe;strokeColor=#7190a4;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="34" y="444" width="560" height="105" as="geometry" /></mxCell><mxCell id="l3" value="StatefulSet MongoDB&#10;PVC 1 GiB, подключённый к /data/db" style="fontSize=22;fontFamily=Arial;fontColor=#17344c;fontStyle=0;html=0;whiteSpace=wrap;align=center;rounded=1;whiteSpace=wrap;fillColor=#eaf2fe;strokeColor=#7190a4;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="34" y="597" width="560" height="105" as="geometry" /></mxCell><mxCell id="le0" value="сборка и kubectl" style="endArrow=block;endFill=1;strokeColor=#7190a4;fontColor=#17344c;fontSize=17;html=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="l0" target="l1"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="le1" value="Service и port-forward" style="endArrow=block;endFill=1;strokeColor=#7190a4;fontColor=#17344c;fontSize=17;html=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="l1" target="l2"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="le2" value="хранение данных" style="endArrow=block;endFill=1;strokeColor=#7190a4;fontColor=#17344c;fontSize=17;html=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="l2" target="l3"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="r0" value="GitHub Actions&#10;Рабочая среда Ubuntu" style="fontSize=22;fontFamily=Arial;fontColor=#17344c;fontStyle=0;html=0;whiteSpace=wrap;align=center;rounded=1;whiteSpace=wrap;fillColor=#e8f7f1;strokeColor=#7190a4;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="646" y="138" width="560" height="105" as="geometry" /></mxCell><mxCell id="r1" value="Временный Jenkins&#10;Проверка кода, сборка образа, Docker Compose" style="fontSize=22;fontFamily=Arial;fontColor=#17344c;fontStyle=0;html=0;whiteSpace=wrap;align=center;rounded=1;whiteSpace=wrap;fillColor=#e8f7f1;strokeColor=#7190a4;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="646" y="291" width="560" height="105" as="geometry" /></mxCell><mxCell id="r2" value="Временный кластер kind&#10;Загрузка образа и развёртывание в recruitment" style="fontSize=22;fontFamily=Arial;fontColor=#17344c;fontStyle=0;html=0;whiteSpace=wrap;align=center;rounded=1;whiteSpace=wrap;fillColor=#e8f7f1;strokeColor=#7190a4;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="646" y="444" width="560" height="105" as="geometry" /></mxCell><mxCell id="r3" value="Сквозная проверка API&#10;Результат Jenkins в журнале GitHub Actions" style="fontSize=22;fontFamily=Arial;fontColor=#17344c;fontStyle=0;html=0;whiteSpace=wrap;align=center;rounded=1;whiteSpace=wrap;fillColor=#e8f7f1;strokeColor=#7190a4;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="646" y="597" width="560" height="105" as="geometry" /></mxCell><mxCell id="re0" value="запуск Jenkins" style="endArrow=block;endFill=1;strokeColor=#7190a4;fontColor=#17344c;fontSize=17;html=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="r0" target="r1"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="re1" value="образ и манифесты" style="endArrow=block;endFill=1;strokeColor=#7190a4;fontColor=#17344c;fontSize=17;html=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="r1" target="r2"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="re2" value="проверка через gateway" style="endArrow=block;endFill=1;strokeColor=#7190a4;fontColor=#17344c;fontSize=17;html=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="r2" target="r3"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="note" value="Локальный кластер и кластер CI запускаются отдельно и используют разные тома." style="fontSize=21;fontFamily=Arial;fontColor=#17344c;fontStyle=0;html=0;whiteSpace=wrap;align=left;text;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1"><mxGeometry x="34" y="731" width="1172" height="48" as="geometry" /></mxCell></root></mxGraphModel></diagram>
 </mxfile>

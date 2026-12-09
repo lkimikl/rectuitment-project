@@ -1,24 +1,30 @@
+import { experienceMatch, MAX_EXPERIENCE_YEARS } from './experience.js';
+
 const byId = id => document.getElementById(id);
+const yearsFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
+const displayYears = value => value == null ? 'не указан' : `${yearsFormat.format(value)} г.`;
 const statusNames = { NEW: 'Новый', REVIEW: 'На рассмотрении', INTERVIEW: 'Собеседование', HIRED: 'Принят', REJECTED: 'Отказ' };
 const transitions = { NEW: ['REVIEW', 'REJECTED'], REVIEW: ['INTERVIEW', 'REJECTED'], INTERVIEW: ['HIRED', 'REJECTED'], HIRED: [], REJECTED: [] };
 const catalog = {
   resumes: {
     title: 'Резюме', description: 'Карточки кандидатов и их профессиональные навыки.',
-    add: 'Добавить резюме', type: 'Resume', selection: 'id name email title skills notes archived',
+    add: 'Добавить резюме', type: 'Resume', selection: 'id name email title skills notes archived experienceYears',
     search: 'Имя, специализация или навык',
     fields: [
       ['name', 'Имя кандидата', 100, 'text', true], ['email', 'Электронная почта', 160, 'email', true],
       ['title', 'Специализация', 120, 'text', true], ['skills', 'Навыки через запятую', 819, 'text', false],
+      ['experienceYears', 'Опыт работы, лет', MAX_EXPERIENCE_YEARS, 'number', true],
       ['notes', 'Заметки', 2000, 'textarea', false]
     ]
   },
   vacancies: {
     title: 'Вакансии', description: 'Открытые позиции и архив заявок работодателей.',
-    add: 'Добавить вакансию', type: 'Vacancy', selection: 'id title company location description archived',
+    add: 'Добавить вакансию', type: 'Vacancy', selection: 'id title company location description archived minExperienceYears',
     search: 'Позиция, компания или город',
     fields: [
       ['title', 'Название позиции', 120, 'text', true], ['company', 'Компания', 100, 'text', true],
-      ['location', 'Локация', 100, 'text', true], ['description', 'Описание', 2000, 'textarea', false]
+      ['location', 'Локация', 100, 'text', true], ['minExperienceYears', 'Минимальный опыт, лет', MAX_EXPERIENCE_YEARS, 'number', true],
+      ['description', 'Описание', 2000, 'textarea', false]
     ]
   }
 };
@@ -95,12 +101,13 @@ function switchTab(next) {
   void refresh();
 }
 
-function card(title, subtitle, detail, badge, buttons) {
+function card(title, subtitle, detail, badge, buttons, indicator) {
   const article = element('article', '', 'record');
-  const content = element('div');
+  const content = element('div', '', 'record-content');
   content.append(element('h2', title), element('p', subtitle));
   if (detail) content.append(element('p', detail, 'record-detail'));
   if (badge) content.append(element('span', badge, 'badge'));
+  if (indicator) content.append(indicator);
   article.append(content);
   if (buttons.length) {
     const actions = element('div', '', 'actions');
@@ -108,6 +115,20 @@ function card(title, subtitle, detail, badge, buttons) {
     article.append(actions);
   }
   return article;
+}
+
+function updateMatchIndicator(node, score, detail) {
+  const header = element('div', '', 'match-heading');
+  header.append(element('span', 'Совпадение по опыту'), element('strong', score == null ? 'Нет оценки' : `${score}%`));
+  node.replaceChildren(header);
+  if (score != null) {
+    const meter = element('meter');
+    meter.max = 100;
+    meter.value = score;
+    meter.setAttribute('aria-label', 'Совпадение по опыту');
+    node.append(meter);
+  }
+  node.append(element('p', detail, 'match-detail'));
 }
 
 async function refresh() {
@@ -132,21 +153,28 @@ async function refresh() {
         row.archived ? [] : [
           button('Изменить', () => openCatalog(config, row)),
           button('В архив', () => archive(config, row))
-        ]
+        ],
+        element('p', row.name ? `Опыт: ${displayYears(row.experienceYears)}` : `Минимальный опыт: ${displayYears(row.minExperienceYears)}`, 'experience-tag')
       ));
     } else {
       const data = await query(
-        'query Pipeline($status:ApplicationStatus){ applications(status:$status){id resumeId vacancyId status createdAt} resumes(includeArchived:true){id name} vacancies(includeArchived:true){id title company} }',
+        'query Pipeline($status:ApplicationStatus){ applications(status:$status){id resumeId vacancyId status createdAt experienceMatchPercent} resumes(includeArchived:true){id name} vacancies(includeArchived:true){id title company} }',
         { status: byId('status').value || null }
       );
       const resumes = new Map(data.resumes.map(row => [row.id, row.name]));
       const vacancies = new Map(data.vacancies.map(row => [row.id, `${row.title} · ${row.company}`]));
-      cards = data.applications.map(row => card(
-        resumes.get(row.resumeId) ?? row.resumeId, vacancies.get(row.vacancyId) ?? row.vacancyId,
-        `Создан ${new Intl.DateTimeFormat('ru', { dateStyle: 'medium' }).format(new Date(row.createdAt))}`,
-        statusNames[row.status],
-        transitions[row.status].length ? [button('Сменить статус', () => openStatus(row))] : []
-      ));
+      cards = data.applications.map(row => {
+        const indicator = element('div', '', 'match');
+        updateMatchIndicator(indicator, row.experienceMatchPercent, row.experienceMatchPercent == null
+          ? 'Нет сохранённой оценки для этого отклика.' : 'Оценка на момент регистрации отклика.');
+        return card(
+          resumes.get(row.resumeId) ?? row.resumeId, vacancies.get(row.vacancyId) ?? row.vacancyId,
+          `Создан ${new Intl.DateTimeFormat('ru', { dateStyle: 'medium' }).format(new Date(row.createdAt))}`,
+          statusNames[row.status],
+          transitions[row.status].length ? [button('Сменить статус', () => openStatus(row))] : [],
+          indicator
+        );
+      });
     }
     if (sequence !== requestNumber) return;
     results.replaceChildren(...(cards.length ? cards : [element('p', 'Записей пока нет.', 'empty')]));
@@ -175,7 +203,14 @@ function openCatalog(config, row) {
   const fields = config.fields.map(([name, label, max, type, required]) => {
     const node = element(type === 'textarea' ? 'textarea' : 'input');
     if (node.tagName === 'INPUT') node.type = type;
-    node.maxLength = max;
+    if (type === 'number') {
+      node.min = '0';
+      node.max = String(max);
+      node.step = '0.1';
+      node.placeholder = 'Например, 3';
+    } else {
+      node.maxLength = max;
+    }
     node.required = required;
     node.value = Array.isArray(row?.[name]) ? row[name].join(', ') : row?.[name] ?? '';
     return control(name, label, node);
@@ -183,6 +218,8 @@ function openCatalog(config, row) {
   modal(row ? 'Изменить карточку' : config.add, fields, async form => {
     const input = Object.fromEntries(form);
     if (config.type === 'Resume') input.skills = input.skills.split(',').map(skill => skill.trim()).filter(Boolean);
+    const yearsField = config.type === 'Resume' ? 'experienceYears' : 'minExperienceYears';
+    input[yearsField] = input[yearsField] === '' ? null : Number(input[yearsField]);
     await query(`mutation Save($input:${config.type}Input!,$id:ID){save${config.type}(input:$input,id:$id){id}}`,
       { input, id: row?.id ?? null });
   });
@@ -199,7 +236,7 @@ async function openApplication() {
   add.disabled = true;
   notice();
   try {
-    const data = await query('{resumes{id name title} vacancies{id title company}}');
+    const data = await query('{resumes{id name title experienceYears} vacancies{id title company minExperienceYears}}');
     if (tab !== 'applications' || byId('workspace').hidden) return;
     if (!data.resumes.length || !data.vacancies.length) {
       notice('Для отклика добавьте хотя бы одно действующее резюме и одну открытую вакансию.');
@@ -211,7 +248,21 @@ async function openApplication() {
     const vacancy = element('select');
     vacancy.required = true;
     vacancy.append(...selectOptions(data.vacancies.map(row => [row.id, `${row.title} · ${row.company}`]), 'Выберите вакансию'));
-    modal('Создать отклик', [control('resumeId', 'Резюме', resume), control('vacancyId', 'Вакансия', vacancy)], form =>
+    const indicator = element('div', '', 'match match-preview');
+    indicator.setAttribute('aria-live', 'polite');
+    const updatePreview = () => {
+      const selectedResume = data.resumes.find(row => row.id === resume.value);
+      const selectedVacancy = data.vacancies.find(row => row.id === vacancy.value);
+      const actual = selectedResume?.experienceYears;
+      const minimum = selectedVacancy?.minExperienceYears;
+      updateMatchIndicator(indicator, experienceMatch(actual, minimum), selectedResume && selectedVacancy
+        ? `Опыт кандидата: ${displayYears(actual)} · Минимум: ${displayYears(minimum)}`
+        : 'Выберите резюме и вакансию.');
+    };
+    resume.addEventListener('change', updatePreview);
+    vacancy.addEventListener('change', updatePreview);
+    updatePreview();
+    modal('Создать отклик', [control('resumeId', 'Резюме', resume), control('vacancyId', 'Вакансия', vacancy), indicator], form =>
       query('mutation Create($resumeId:ID!,$vacancyId:ID!){createApplication(resumeId:$resumeId,vacancyId:$vacancyId){id}}', Object.fromEntries(form)));
   } catch (error) {
     notice(error.message);

@@ -1,3 +1,5 @@
+import { isExperienceYears, MAX_EXPERIENCE_YEARS } from '../public/experience.js';
+
 export class Problem extends Error {
   status: number;
 
@@ -21,6 +23,14 @@ export function asObject(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+function years(value: unknown, label: string) {
+  if (value === null) return null;
+  if (!isExperienceYears(value)) {
+    throw new Problem(400, `${label}: введите число от 0 до ${MAX_EXPERIENCE_YEARS}, до одного знака после запятой`);
+  }
+  return value;
+}
+
 export function resumeInput(value: unknown) {
   const data = asObject(value);
   const email = field(data.email, 'Электронная почта', 160).toLowerCase();
@@ -31,7 +41,8 @@ export function resumeInput(value: unknown) {
     email,
     title: field(data.title, 'Специализация', 120),
     skills: [...new Set(data.skills.map(skill => field(skill, 'Навык', 40)))],
-    notes: field(data.notes, 'Заметки', 2000, false)
+    notes: field(data.notes, 'Заметки', 2000, false),
+    ...(Object.hasOwn(data, 'experienceYears') ? { experienceYears: years(data.experienceYears, 'Опыт работы') } : {})
   };
 }
 
@@ -41,7 +52,8 @@ export function vacancyInput(value: unknown) {
     title: field(data.title, 'Название', 120),
     company: field(data.company, 'Компания', 100),
     location: field(data.location, 'Локация', 100),
-    description: field(data.description, 'Описание', 2000, false)
+    description: field(data.description, 'Описание', 2000, false),
+    ...(Object.hasOwn(data, 'minExperienceYears') ? { minExperienceYears: years(data.minExperienceYears, 'Минимальный опыт') } : {})
   };
 }
 

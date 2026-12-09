@@ -1,4 +1,5 @@
 import type { IncomingMessage } from 'node:http';
+import { experienceMatch } from '../public/experience.js';
 import { Problem, applicationStatus, asObject, identifier } from './domain.ts';
 import { readJson } from './http.ts';
 import type { openStore } from './store.ts';
@@ -21,11 +22,13 @@ export async function applicationsController(
     const records = await Promise.all([
       call('resumes', `/items/${resumeId}`), call('vacancies', `/items/${vacancyId}`)
     ]);
-    if (records.some(record => asObject(record).archived !== false)) {
+    const [resume, vacancy] = records.map(asObject);
+    if (resume.archived !== false || vacancy.archived !== false) {
       throw new Problem(409, 'Выберите действующие резюме и вакансию');
     }
     const now = new Date().toISOString();
-    return store.insert({ resumeId, vacancyId, status: 'NEW', createdAt: now, updatedAt: now });
+    const experienceMatchPercent = experienceMatch(resume.experienceYears, vacancy.minExperienceYears);
+    return store.insert({ resumeId, vacancyId, status: 'NEW', experienceMatchPercent, createdAt: now, updatedAt: now });
   }
   const statusPath = /^\/items\/([^/]+)\/status$/.exec(url.pathname);
   if (statusPath && request.method === 'PUT') {

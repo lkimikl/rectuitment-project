@@ -4,6 +4,7 @@ type Resume {
   id: ID!
   name: String!
   email: String!
+  experienceYears: Float
   title: String!
   skills: [String!]!
   notes: String!
@@ -14,6 +15,7 @@ type Vacancy {
   id: ID!
   title: String!
   company: String!
+  minExperienceYears: Float
   location: String!
   description: String!
   archived: Boolean!
@@ -24,6 +26,7 @@ type Application {
   resumeId: ID!
   vacancyId: ID!
   status: ApplicationStatus!
+  experienceMatchPercent: Int
   createdAt: String!
   updatedAt: String!
 }
@@ -31,6 +34,7 @@ type Application {
 input ResumeInput {
   name: String!
   email: String!
+  experienceYears: Float
   title: String!
   skills: [String!]!
   notes: String!
@@ -39,6 +43,7 @@ input ResumeInput {
 input VacancyInput {
   title: String!
   company: String!
+  minExperienceYears: Float
   location: String!
   description: String!
 }
