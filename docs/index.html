@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Кадровое бюро — демонстрация оценки кандидата по навыкам и опыту.">
+<title>Кадровое бюро — демонстрация</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#14263b;background:#f1f5f8}
+*{box-sizing:border-box}body{margin:0}a{color:#145e57;text-underline-offset:3px}
+.wrap{width:min(1120px,100% - 48px);margin:auto}header{background:#152c43;color:white}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700}.mark{background:#a4e7cd;color:#173b38;border-radius:12px;padding:8px;font-size:14px}
+header a{color:white}main{padding:42px 0 56px}h1,h2,p{margin:0}h1{font-size:clamp(34px,6vw,57px);line-height:1.04;letter-spacing:-.043em}
+h2{font-size:22px;line-height:1.2}.hero{max-width:760px;margin-bottom:26px}.hero p{margin-top:12px;color:#40586b}
+.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid #d5e0e9;border-radius:18px;padding:24px;min-width:0}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}label{display:grid;gap:6px;color:#304c62;font-size:14px;font-weight:650}
+input{width:100%;min-width:0;padding:9px 10px;border:1px solid #bacbd8;border-radius:8px;color:#14263b;font:inherit;background:#f9fbfc}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}button{background:#e8f4ef;border:1px solid #c4ddd4;border-radius:8px;padding:7px 12px;color:#17544b;font:inherit;cursor:pointer}
+button:hover{background:#d7eee5}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #158b73;outline-offset:3px}
+.result{background:#e5f4ed;border-color:#c8e5d7}.result output{display:block;color:#115646;font-size:clamp(38px,8vw,64px);font-weight:750;line-height:1.05;margin:17px 0 12px}
+meter{width:100%;height:14px;accent-color:#196f58}.result p{margin-top:10px;color:#294a44}.note{font-size:14px;color:#476174;margin-top:12px}
+.architecture{margin-top:20px}.architecture p{margin-top:10px;color:#40586b}.architecture a{display:inline-block;margin-top:11px}
+@media(max-width:720px){.wrap{width:min(100% - 28px,1120px)}.layout,.inputs{grid-template-columns:1fr}main{padding-top:27px}.card{padding:18px}header .wrap{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><span class="mark">КБ</span>Кадровое бюро</div>
+<a href="https://github.com/lkimikl/rectuitment-project">Исходный код</a></div></header>
+<main class="wrap">
+<section class="hero"><h1>Оценка кандидата</h1>
+<p>Сравните навыки и стаж кандидата с требованиями вакансии. Расчёт выполняется в браузере по алгоритму «Кадрового бюро».</p></section>
+<div class="layout">
+<section class="card"><h2>Данные для сравнения</h2>
+<div class="inputs">
+<label>Стаж кандидата, лет<input id="actual" type="number" step="0.1" min="0" max="80" value="3"></label>
+<label>Минимальный стаж, лет<input id="minimum" type="number" step="0.1" min="0" max="80" value="4"></label>
+<label>Навыки кандидата<input id="candidate" value="SQL, TypeScript" placeholder="Например, SQL, TypeScript"></label>
+<label>Обязательные навыки вакансии<input id="required" value="SQL, TypeScript" placeholder="Например, SQL, TypeScript"></label>
+</div>
+<p class="note">Разделяйте навыки запятыми. Используйте демонстрационные данные.</p>
+<div class="examples" aria-label="Примеры"><button type="button" data-example="75">Пример 75%</button>
+<button type="button" data-example="0">Go без SQL</button><button type="button" data-example="100">Полное совпадение</button></div>
+</section>
+<section class="card result" aria-live="polite"><h2>Совпадение по навыкам и опыту</h2>
+<output id="score">75%</output><meter id="meter" min="0" max="100" value="75" aria-label="Совпадение"></meter>
+<p id="details"></p><p id="formula" class="note"></p></section>
+</div>
+<section class="card architecture"><h2>Полная версия проекта</h2>
+<p>Резюме, вакансии и отклики в основной версии обрабатывают сервисы за GraphQL-шлюзом, записи хранятся в MongoDB. На этой странице показан расчёт одной пары. Данные не отправляются на сервер и не сохраняются после перезагрузки.</p>
+<a href="https://github.com/lkimikl/rectuitment-project#readme">Открыть инструкции по Docker и Kubernetes</a></section>
+</main>
+<script>
+const MAX_EXPERIENCE_YEARS = 80;
+
+/** @param {unknown} value */
+function isExperienceYears(value) {
+  return typeof value === 'number' && Number.isFinite(value)
+    && value >= 0 && value <= MAX_EXPERIENCE_YEARS
+    && Math.round(value * 10) / 10 === value;
+}
+
+/**
+ * @param {unknown} actual
+ * @param {unknown} minimum
+ * @returns {number | null}
+ */
+function experienceMatch(actual, minimum) {
+  if (!isExperienceYears(actual) || !isExperienceYears(minimum)) return null;
+  const actualTenths = Math.round(Number(actual) * 10);
+  const minimumTenths = Math.round(Number(minimum) * 10);
+  return actualTenths >= minimumTenths ? 100 : Math.floor(actualTenths * 100 / minimumTenths);
+}
+
+/** @param {string} skill */
+function skillKey(skill) {
+  const key = skill.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
+  return key === 'golang' ? 'go' : key;
+}
+
+/**
+ * @param {unknown} actual
+ * @param {unknown} minimum
+ * @param {unknown} candidateSkills
+ * @param {unknown} requiredSkills
+ */
+function candidateMatch(actual, minimum, candidateSkills, requiredSkills) {
+  const candidate = new Set((Array.isArray(candidateSkills) ? candidateSkills : [])
+    .filter(skill => typeof skill === 'string').map(skillKey));
+  const required = new Map((Array.isArray(requiredSkills) ? requiredSkills : [])
+    .filter(skill => typeof skill === 'string' && skill.trim())
+    .map(skill => [skillKey(skill), skill]));
+  const missingSkills = [...required].filter(([key]) => !candidate.has(key)).map(([, skill]) => skill);
+  const matchedSkills = required.size - missingSkills.length;
+  const experiencePercent = experienceMatch(actual, minimum);
+  const fitPercent = required.size && experiencePercent !== null
+    ? Math.floor(experiencePercent * matchedSkills / required.size) : null;
+  return { fitPercent, experiencePercent, matchedSkills, missingSkills, totalSkills: required.size };
+}
+
+const el=id=>document.getElementById(id);
+const fields=['actual','minimum','candidate','required'];
+const skills=id=>el(id).value.split(',').map(s=>s.trim()).filter(Boolean);
+const years=id=>el(id).value===''?null:el(id).valueAsNumber;
+function render(){
+  const m=candidateMatch(years('actual'),years('minimum'),skills('candidate'),skills('required'));
+  el('score').value=m.fitPercent===null?'Нет оценки':m.fitPercent+'%';
+  el('meter').hidden=m.fitPercent===null;
+  el('meter').value=m.fitPercent??0;
+  el('details').textContent=!m.totalSkills?'Укажите обязательные навыки вакансии.':
+    'Совпало навыков: '+m.matchedSkills+' из '+m.totalSkills+'.'+(m.missingSkills.length?' Не хватает: '+m.missingSkills.join(', ')+'.':'');
+  el('formula').textContent=m.experiencePercent===null?'Введите оба значения стажа от 0 до 80 лет с точностью до 0,1.':
+    'Оценка стажа: '+m.experiencePercent+'%. Итог учитывает долю совпавших обязательных навыков.';
+}
+const examples={75:[3,4,'SQL, TypeScript','SQL, TypeScript'],0:[8,3,'Go','SQL'],100:[5,4,'SQL, TypeScript','SQL, TypeScript']};
+fields.forEach(id=>el(id).addEventListener('input',render));
+document.querySelectorAll('[data-example]').forEach(button=>button.addEventListener('click',()=>{
+  fields.forEach((id,i)=>el(id).value=examples[button.dataset.example][i]);
+  render();
+}));
+render();
+</script>
+</body>
+</html>
